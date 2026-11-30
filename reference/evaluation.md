@@ -26,9 +26,9 @@ evaluation(bp)
 
 - structure:
 
-  For `movefixed`, a data frame with the proportion of variance of the
-  first dimension, the principal angle and the loadings on the first
-  dimension for each level of the time variable.
+  For `movefixed`, five tables (quality, principal angle, loadings on
+  the first dimension, axis predictivity and adequacy) for each level of
+  the time variable. All five are shown when it is printed.
 
 - var.plot:
 
