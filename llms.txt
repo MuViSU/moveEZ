@@ -65,7 +65,7 @@ bp |> movefixed(time.var = "Year", group.var = "Region",
                hulls = TRUE, move = FALSE)
 
 # Animated display
-bp |> movedynamic(time.var = "Year", group.var = "Region",
+bp |> movefixed(time.var = "Year", group.var = "Region",
                hulls = TRUE, move = TRUE)
 ```
 
