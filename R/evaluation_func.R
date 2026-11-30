@@ -105,16 +105,16 @@ evaluation <- function(bp)
       MB <- (sum(sum((target-testee)^1)))/length(testee)
       AMB <- (sum(sum(abs(target-testee))))/length(testee)
 
-      REStable <- data.frame(c(PS, CC, AMB, MB, RMSB))
+      REStable <- data.frame(c(1-PS, CC, AMB, MB, RMSB))
       colnames(REStable) <- paste("Target vs. ",bp$iter_levels[i], sep="")
-      rownames(REStable)<- c("PS", "CC", "AMB", "MB", "RMSB")
+      rownames(REStable)<- c("1-PS", "CC", "AMB", "MB", "RMSB")
 
       eval.tab[[i]] <- REStable
 
     }
 
     bias_meas <- c("AMB", "MB", "RMSB")
-    fit_meas <- c("PS", "CC")
+    fit_meas <- c("1-PS", "CC")
 
     eval_df <- do.call(rbind, lapply(eval.tab, function(x) {
       year <- as.numeric(gsub("Target vs. ", "", colnames(x)))
