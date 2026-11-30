@@ -12,16 +12,16 @@ renders transitions between levels as a continuous animation.
 The package provides three animation functions of increasing
 methodological complexity:
 
-- [`moveplot()`](https://muvisu.github.io/moveEZ/reference/movefixed.md):
+- [`movefixed()`](https://muvisu.github.io/moveEZ/reference/movefixed.md):
   animates sample positions against fixed variable vectors, computed
   once on the full dataset.
-- [`moveplot2()`](https://muvisu.github.io/moveEZ/reference/movedynamic.md):
+- [`movedynamic()`](https://muvisu.github.io/moveEZ/reference/movedynamic.md):
   animates both sample positions and variable vectors, computed
   separately per time slice, with the axis directions of each time slice
   aligned automatically to those of the full dataset.
-- [`moveplot3()`](https://muvisu.github.io/moveEZ/reference/movegpa.md):
+- [`movegpa()`](https://muvisu.github.io/moveEZ/reference/movegpa.md):
   extends
-  [`moveplot2()`](https://muvisu.github.io/moveEZ/reference/movedynamic.md)
+  [`movedynamic()`](https://muvisu.github.io/moveEZ/reference/movedynamic.md)
   with full alignment via Generalised Procrustes Analysis (GPA) (Gower
   and Dijksterhuis 2004).
 
@@ -73,7 +73,7 @@ tibble::tibble(Africa_climate)
 ```
 
 All examples in this vignette use a PCA biplot constructed on the full
-`Africa_climate` dataset as the base object, passed to each `moveplot`
+`Africa_climate` dataset as the base object, passed to each `movefixed`
 function via the pipe operator:
 
 ``` r
@@ -86,9 +86,9 @@ bp <- biplot(Africa_climate, scaled = TRUE) |>
 
 ![](moveEZ_files/figure-html/unnamed-chunk-3-1.png)
 
-## Fixed Variable Frame: `moveplot()`
+## Fixed Variable Frame: `movefixed()`
 
-[`moveplot()`](https://muvisu.github.io/moveEZ/reference/movefixed.md)
+[`movefixed()`](https://muvisu.github.io/moveEZ/reference/movefixed.md)
 computes a single PCA decomposition on the full dataset. The variable
 vectors remain fixed throughout the animation, providing a stable
 reference frame. Only the sample positions, sliced according to the
@@ -120,7 +120,7 @@ The key arguments are:
 
 ``` r
 
-bp |> moveplot(time.var = "Year", group.var = "Region",
+bp |> movefixed(time.var = "Year", group.var = "Region",
                hulls = TRUE, move = FALSE)
 ```
 
@@ -141,13 +141,13 @@ over time; regions moving against the vector are decreasing.
 
 ### Is a fixed frame adequate?
 
-[`moveplot()`](https://muvisu.github.io/moveEZ/reference/movefixed.md)
+[`movefixed()`](https://muvisu.github.io/moveEZ/reference/movefixed.md)
 assumes that the variance–covariance structure of the data is stable
 over time, so that the variable vectors of the biplot of all the data
 represent every time slice. Applying
 [`evaluation()`](https://muvisu.github.io/moveEZ/reference/evaluation.md)
 to the output of
-[`moveplot()`](https://muvisu.github.io/moveEZ/reference/movefixed.md)
+[`movefixed()`](https://muvisu.github.io/moveEZ/reference/movefixed.md)
 checks this assumption. A biplot is fitted to each time slice and
 compared with the biplot of all the data through three quantities:
 
@@ -163,7 +163,7 @@ compared with the biplot of all the data through three quantities:
 ``` r
 
 fixed <- bp |>
-  moveplot(time.var = "Year", group.var = "Region",
+  movefixed(time.var = "Year", group.var = "Region",
            hulls = TRUE, move = FALSE) |>
   evaluation()
 ```
@@ -191,49 +191,18 @@ fixed$loadings.plot
 
 ![](moveEZ_files/figure-html/unnamed-chunk-7-3.png)
 
-A Spearman rank correlation between the order of the time levels and
-each quantity tests for a monotone drift over time:
-
-``` r
-
-fixed$drift.tab
-```
-
-| Quantity       |  rho   |   p   | sig |
-|:---------------|:------:|:-----:|:---:|
-| pc1_var        | -0.738 | 0.046 | \*  |
-| angle_deg      | 0.119  | 0.793 | \-  |
-| load1_AccPrec  | 0.405  | 0.327 | \-  |
-| load1_DailyEva | 0.190  | 0.665 | \-  |
-| load1_Temp     | -0.238 | 0.582 | \-  |
-| load1_SoilMois | 0.524  | 0.197 | \-  |
-| load1_SPI6     | -0.524 | 0.197 | \-  |
-| load1_wind     | -0.071 | 0.882 | \-  |
-
-Spearman drift test {.table}
-
-A p-value of 0.05 or more fails to reject zero correlation, i.e. there
-is no evidence that the structure changes over time and the fixed frame
-of
-[`moveplot()`](https://muvisu.github.io/moveEZ/reference/movefixed.md)
-is adequate. A p-value below 0.05 (marked `*`) indicates a drift, and a
-biplot should be constructed for each time slice with
-[`moveplot2()`](https://muvisu.github.io/moveEZ/reference/movedynamic.md)
-or
-[`moveplot3()`](https://muvisu.github.io/moveEZ/reference/movegpa.md).
 The per-slice values are available in `fixed$structure`.
 
 For `Africa_climate`, the proportion of variance explained by the first
-dimension decreases significantly over the decades. The test only
-detects monotone trends, so the plots should be inspected as well: the
-angle with the biplot of all the data reaches more than 45 degrees in
-1950, and the loading of SPI6 changes sign over time without a monotone
-trend. Together these indicate that the variable vectors should be
-allowed to change over time.
+dimension decreases significantly over the decades. The plots can be
+inspected: the angle with the biplot of all the data reaches more than
+45 degrees in 1950, and the loading of SPI6 changes sign over time
+without a monotone trend. Together these indicate that the variable
+vectors should be allowed to change over time.
 
-## Dynamic Frame: `moveplot2()`
+## Dynamic Frame: `movedynamic()`
 
-[`moveplot2()`](https://muvisu.github.io/moveEZ/reference/movedynamic.md)
+[`movedynamic()`](https://muvisu.github.io/moveEZ/reference/movedynamic.md)
 computes a separate PCA decomposition for each time slice, allowing both
 sample positions and variable vectors to evolve across levels. This
 provides a more faithful depiction of time-varying variance–covariance
@@ -244,7 +213,7 @@ sign indeterminacy is mathematically inconsequential but visually
 disruptive.
 
 By default (`auto.align = TRUE`),
-[`moveplot2()`](https://muvisu.github.io/moveEZ/reference/movedynamic.md)
+[`movedynamic()`](https://muvisu.github.io/moveEZ/reference/movedynamic.md)
 resolves this automatically. Each of the two dimensions of a time slice
 is compared with the corresponding dimension of the biplot of the full
 dataset, `bp`, and reflected whenever the two point in opposite
@@ -257,11 +226,11 @@ To see the problem, switch the automatic alignment off:
 
 ``` r
 
-bp1 <- bp |> moveplot2(time.var = "Year", group.var = "Region",
+bp1 <- bp |> movedynamic(time.var = "Year", group.var = "Region",
                 hulls = TRUE, move = FALSE, auto.align = FALSE)
 ```
 
-![](moveEZ_files/figure-html/unnamed-chunk-9-1.png)
+![](moveEZ_files/figure-html/unnamed-chunk-8-1.png)
 
 Note the discontinuity between 1950 and 1960 - the variable vectors and
 sample configuration are flipped horizontally, i.e. the direction of the
@@ -272,11 +241,11 @@ structural change.
 
 ``` r
 
-bp2 <- bp |> moveplot2(time.var = "Year", group.var = "Region",
+bp2 <- bp |> movedynamic(time.var = "Year", group.var = "Region",
                 hulls = TRUE, move = FALSE)
 ```
 
-![](moveEZ_files/figure-html/unnamed-chunk-10-1.png)
+![](moveEZ_files/figure-html/unnamed-chunk-9-1.png)
 
 The x-axis at 1950 is reversed automatically, restoring visual
 continuity across the sequence of biplots.
@@ -303,19 +272,19 @@ These reflections are applied after the automatic alignment. With
 
 ``` r
 
-bp |> moveplot2(time.var = "Year", group.var = "Region",
+bp |> movedynamic(time.var = "Year", group.var = "Region",
                 hulls = TRUE, move = FALSE, auto.align = FALSE,
                 align.time = "1950", reflect = "x")
 ```
 
 Neither the automatic nor the manual alignment can correct time slices
 whose dimensions swap order or rotate;
-[`moveplot3()`](https://muvisu.github.io/moveEZ/reference/movegpa.md)
+[`movegpa()`](https://muvisu.github.io/moveEZ/reference/movegpa.md)
 addresses this.
 
-## Automated Alignment: `moveplot3()`
+## Automated Alignment: `movegpa()`
 
-[`moveplot3()`](https://muvisu.github.io/moveEZ/reference/movegpa.md)
+[`movegpa()`](https://muvisu.github.io/moveEZ/reference/movegpa.md)
 automates the alignment of sequential biplots using GPA (Gower and
 Dijksterhuis 2004), implemented via the `GPAbin` package
 (Nienkemper-Swanepoel et al. 2023). GPA iteratively applies admissible
@@ -341,11 +310,11 @@ as an external reference.
 
 ``` r
 
-bp |> moveplot3(time.var = "Year", group.var = "Region",
+bp |> movegpa(time.var = "Year", group.var = "Region",
                 hulls = TRUE, move = FALSE, target = NULL)
 ```
 
-![](moveEZ_files/figure-html/unnamed-chunk-13-1.png)
+![](moveEZ_files/figure-html/unnamed-chunk-12-1.png)
 
     #> Object of class biplot, based on 960 samples and 9 variables.
     #> 6 numeric variables.
@@ -363,7 +332,7 @@ data("Africa_climate_target")
 tibble::tibble(Africa_climate_target)
 #> # A tibble: 120 × 9
 #>    Year  Month     Region AccPrec DailyEva  Temp SoilMois     SPI6  wind
-#>    <fct> <chr>     <chr>    <dbl>    <dbl> <dbl>    <dbl>    <dbl> <dbl>
+#>    <fct> <fct>     <fct>    <dbl>    <dbl> <dbl>    <dbl>    <dbl> <dbl>
 #>  1 1989  January   ARP     0.0740 -0.00416  14.9    1.11  -1.08     4.06
 #>  2 1989  February  ARP     0.235  -0.00161  17.3    1.55  -0.817    4.19
 #>  3 1989  March     ARP     0.815  -0.0220   21.5    2.70   0.00329  4.12
@@ -381,12 +350,12 @@ tibble::tibble(Africa_climate_target)
 
 ``` r
 
-bp |> moveplot3(time.var = "Year", group.var = "Region",
+bp |> movegpa(time.var = "Year", group.var = "Region",
                 hulls = TRUE, move = FALSE,
                 target = Africa_climate_target)
 ```
 
-![](moveEZ_files/figure-html/unnamed-chunk-16-1.png)
+![](moveEZ_files/figure-html/unnamed-chunk-15-1.png)![](moveEZ_files/figure-html/unnamed-chunk-15-2.png)
 
     #> Object of class biplot, based on 960 samples and 9 variables.
     #> 6 numeric variables.
@@ -397,7 +366,7 @@ the structural differences between 1989 and each decade from 1950 to
 2020. Note that the target biplot itself is not shown in this display,
 it serves only as the alignment reference. To visualise the target
 configuration separately, pass it to
-[`moveplot()`](https://muvisu.github.io/moveEZ/reference/movefixed.md)
+[`movefixed()`](https://muvisu.github.io/moveEZ/reference/movefixed.md)
 directly:
 
 ``` r
@@ -405,17 +374,16 @@ directly:
 viz_1989 <- Africa_climate_target |>
   dplyr::mutate(
     Target = as.factor(rep("1989", nrow(Africa_climate_target))),
-    Region = as.factor(Region)
   )
 
 bp_1989 <- biplot(viz_1989, scaled = TRUE) |>
   PCA(group.aes = viz_1989$Region)
 
-bp_1989 |> moveplot(time.var = "Target", group.var = "Region",
+bp_1989 |> movefixed(time.var = "Target", group.var = "Region",
                     hulls = TRUE, move = FALSE)
 ```
 
-![](moveEZ_files/figure-html/unnamed-chunk-17-1.png)
+![](moveEZ_files/figure-html/unnamed-chunk-16-1.png)
 
     #> Object of class biplot, based on 120 samples and 10 variables.
     #> 6 numeric variables.
@@ -427,16 +395,16 @@ Whether a biplot should be constructed for each time slice at all is
 evaluated by applying
 [`evaluation()`](https://muvisu.github.io/moveEZ/reference/evaluation.md)
 to
-[`moveplot()`](https://muvisu.github.io/moveEZ/reference/movefixed.md),
+[`movefixed()`](https://muvisu.github.io/moveEZ/reference/movefixed.md),
 see [Is a fixed frame adequate?](#is-a-fixed-frame-adequate).
 
 The
 [`evaluation()`](https://muvisu.github.io/moveEZ/reference/evaluation.md)
 function quantifies the magnitude of structural change between each time
 slice and the target configuration specified in
-[`moveplot3()`](https://muvisu.github.io/moveEZ/reference/movegpa.md).
-It provides five measures based on orthogonal Procrustes analysis, in
-two categories:
+[`movegpa()`](https://muvisu.github.io/moveEZ/reference/movegpa.md). It
+provides five measures based on orthogonal Procrustes analysis, in two
+categories:
 
 **Fit measures** (values closer to their optimal indicate better
 similarity):
@@ -454,30 +422,41 @@ similarity):
 ``` r
 
 results <- bp |>
-  moveplot3(time.var = "Year", group.var = "Region",
+  movegpa(time.var = "Year", group.var = "Region",
             hulls = TRUE, move = FALSE, target = NULL) |>
   evaluation()
 ```
 
-![](moveEZ_files/figure-html/unnamed-chunk-19-1.png)
-
-    #> [1] "Evaluation measures can only be applied for moveplot() and moveplot3()."
+![](moveEZ_files/figure-html/unnamed-chunk-18-1.png)
 
 ### Numerical measures
 
 ``` r
 
 results$eval.tab
-#> NULL
 ```
+
+|                 | 1-PS  |  CC   |  AMB  |   MB   | RMSB  |
+|:----------------|:-----:|:-----:|:-----:|:------:|:-----:|
+| Target vs. 1950 | 0.909 | 0.979 | 1.535 | 0.007  | 2.280 |
+| Target vs. 1960 | 0.939 | 0.985 | 0.273 | -0.008 | 0.347 |
+| Target vs. 1970 | 0.946 | 0.987 | 0.245 | -0.007 | 0.326 |
+| Target vs. 1980 | 0.954 | 0.987 | 0.230 | -0.008 | 0.303 |
+| Target vs. 1990 | 0.955 | 0.989 | 0.234 | -0.005 | 0.302 |
+| Target vs. 2000 | 0.877 | 0.973 | 0.377 | -0.007 | 0.510 |
+| Target vs. 2010 | 0.947 | 0.989 | 0.251 | -0.007 | 0.322 |
+| Target vs. 2020 | 0.956 | 0.988 | 0.217 | -0.006 | 0.287 |
+
+Measures of comparison {.table}
 
 ### Fit measures over time
 
 ``` r
 
 results$fit.plot
-#> NULL
 ```
+
+![](moveEZ_files/figure-html/unnamed-chunk-20-1.png)
 
 The biplot for 2000 shows a notably lower CC and higher PS relative to
 other years, indicating a structural departure from the consensus
@@ -488,8 +467,9 @@ configuration that warrants closer investigation.
 ``` r
 
 results$bias.plot
-#> NULL
 ```
+
+![](moveEZ_files/figure-html/unnamed-chunk-21-1.png)
 
 The initial bias at 1950 is high but decreases and stabilises from 1960,
 with an increase in AMB and RMSB at 2000 consistent with the fit
@@ -508,11 +488,11 @@ groups appear together in each panel.
 
 ``` r
 
-bp |> moveplot(time.var = "Region", group.var = "Region",
+bp |> movefixed(time.var = "Region", group.var = "Region",
                hulls = FALSE, move = FALSE)
 ```
 
-![](moveEZ_files/figure-html/unnamed-chunk-23-1.png)
+![](moveEZ_files/figure-html/unnamed-chunk-22-1.png)
 
     #> Object of class biplot, based on 960 samples and 9 variables.
     #> 6 numeric variables.
@@ -523,7 +503,7 @@ bp |> moveplot(time.var = "Region", group.var = "Region",
 `moveEZ` inherits its core biplot construction from `biplotEZ`, and
 aesthetic customisation, such as point colours, plotting characters, and
 axis label sizes — should be specified in the `biplotEZ` biplot object
-before passing it to any `moveplot` function. If no aesthetic changes
+before passing it to any `movefixed` function. If no aesthetic changes
 are made to
 [`biplotEZ::samples()`](https://rdrr.io/pkg/biplotEZ/man/samples.html)
 or [`biplotEZ::axes()`](https://rdrr.io/pkg/biplotEZ/man/axes.html), the
@@ -546,11 +526,11 @@ bp_custom <- biplotEZ::biplot(Africa_climate, scaled = TRUE,
   biplotEZ::samples(col = RColorBrewer::brewer.pal(10, "Paired")) |>
   biplotEZ::axes(label.cex = 1.2)
 
-bp_custom |> moveplot(time.var = "Year", group.var = "Region",
+bp_custom |> movefixed(time.var = "Year", group.var = "Region",
                       hulls = TRUE, move = FALSE)
 ```
 
-![](moveEZ_files/figure-html/unnamed-chunk-24-1.png)
+![](moveEZ_files/figure-html/unnamed-chunk-23-1.png)
 
     #> Object of class biplot, based on 960 samples and 9 variables.
     #> 6 numeric variables.
@@ -565,11 +545,11 @@ bp_pch <- biplotEZ::biplot(Africa_climate, scaled = TRUE,
   biplotEZ::PCA() |>
   biplotEZ::samples(pch = c(22, 21, 24, 23), opacity = 0.4)
 
-bp_pch |> moveplot(time.var = "Year", group.var = "Region",
+bp_pch |> movefixed(time.var = "Year", group.var = "Region",
                    hulls = FALSE, move = FALSE)
 ```
 
-![](moveEZ_files/figure-html/unnamed-chunk-25-1.png)
+![](moveEZ_files/figure-html/unnamed-chunk-24-1.png)
 
     #> Object of class biplot, based on 960 samples and 9 variables.
     #> 6 numeric variables.

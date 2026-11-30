@@ -39,9 +39,9 @@ methodological complexity:
 
 | Function | PCA computed | Variable vectors | Alignment |
 |----|----|----|----|
-| [`moveplot()`](https://muvisu.github.io/moveEZ/reference/movefixed.md) | Once, on full dataset | Fixed | Not required |
-| [`moveplot2()`](https://muvisu.github.io/moveEZ/reference/movedynamic.md) | Per time slice | Dynamic | Sign alignment (automatic, manual override) |
-| [`moveplot3()`](https://muvisu.github.io/moveEZ/reference/movegpa.md) | Per time slice | Dynamic | Automated (GPA) |
+| [`movefixed()`](https://muvisu.github.io/moveEZ/reference/movefixed.md) | Once, on full dataset | Fixed | Not required |
+| [`movedynamic()`](https://muvisu.github.io/moveEZ/reference/movedynamic.md) | Per time slice | Dynamic | Sign alignment (automatic, manual override) |
+| [`movegpa()`](https://muvisu.github.io/moveEZ/reference/movegpa.md) | Per time slice | Dynamic | Automated (GPA) |
 
 All three functions support animated output (`move = TRUE`) and static
 faceted output (`move = FALSE`).
@@ -61,11 +61,11 @@ bp <- biplot(Africa_climate, scaled = TRUE) |>
   plot()
 
 # Static faceted display
-bp |> moveplot(time.var = "Year", group.var = "Region",
+bp |> movefixed(time.var = "Year", group.var = "Region",
                hulls = TRUE, move = FALSE)
 
 # Animated display
-bp |> moveplot(time.var = "Year", group.var = "Region",
+bp |> movedynamic(time.var = "Year", group.var = "Region",
                hulls = TRUE, move = TRUE)
 ```
 
@@ -107,7 +107,7 @@ Logo concept developed with assistance from OpenAI’s ChatGPT
 - [`.calibrate.axis()`](https://muvisu.github.io/moveEZ/reference/dot-calibrate.axis.md)
   : Calibrate axis
 - [`evaluation()`](https://muvisu.github.io/moveEZ/reference/evaluation.md)
-  : Measures of comparison for move plot 3
+  : Evaluation measures
 - [`movedynamic()`](https://muvisu.github.io/moveEZ/reference/movedynamic.md)
   [`moveplot2()`](https://muvisu.github.io/moveEZ/reference/movedynamic.md)
   : movedynamic

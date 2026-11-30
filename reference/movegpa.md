@@ -94,6 +94,10 @@ moveplot3(
 
   An animated or a facet of biplots based on the dynamic frame.
 
+- target.plot:
+
+  PCA biplot of the target data set plotted in a separate figure.
+
 ## Details
 
 `time.var` and `group.var` must both be factors.
@@ -132,6 +136,7 @@ bp |> movegpa(time.var = "Year", group.var = "Region", hulls = TRUE,
 move = TRUE, target = NULL)}# }
 bp |> movegpa(time.var = "Year", group.var = "Region", hulls = TRUE,
 move = FALSE, target = Africa_climate_target)
+
 
 #> Object of class biplot, based on 960 samples and 9 variables.
 #> 6 numeric variables.

@@ -15,7 +15,7 @@
 - [`.calibrate.axis()`](https://muvisu.github.io/moveEZ/reference/dot-calibrate.axis.md)
   : Calibrate axis
 - [`evaluation()`](https://muvisu.github.io/moveEZ/reference/evaluation.md)
-  : Measures of comparison for move plot 3
+  : Evaluation measures
 - [`movedynamic()`](https://muvisu.github.io/moveEZ/reference/movedynamic.md)
   [`moveplot2()`](https://muvisu.github.io/moveEZ/reference/movedynamic.md)
   : movedynamic
