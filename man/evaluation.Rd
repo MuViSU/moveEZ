@@ -10,8 +10,8 @@ evaluation(bp)
 \item{bp}{biplot object from \code{moveEZ}}
 }
 \value{
-\item{structure}{For \code{movefixed}, a data frame with the proportion of variance of the first dimension, the
-principal angle and the loadings on the first dimension for each level of the time variable.}
+\item{structure}{For \code{movefixed}, five tables (quality, principal angle, loadings on the first dimension,
+axis predictivity and adequacy) for each level of the time variable. All five are shown when it is printed.}
 \item{var.plot}{For \code{movefixed}, a line plot of the proportion of variance of the first dimension over time.}
 \item{angle.plot}{For \code{movefixed}, a line plot of the principal angle with the biplot of all the data over time.}
 \item{loadings.plot}{For \code{movefixed}, a line plot of the loadings of the variables on the first dimension over time.}

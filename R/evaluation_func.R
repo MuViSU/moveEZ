@@ -25,15 +25,14 @@
 #' }
 #'
 #' @returns
-#' \item{structure}{For \code{movefixed}, a data frame with the proportion of variance of the first dimension, the
-#'   principal angle and the loadings on the first dimension for each level of the time variable.}
+#' \item{structure}{For \code{movefixed}, five tables (quality, principal angle, loadings on the first dimension,
+#'   axis predictivity and adequacy) for each level of the time variable. All five are shown when it is printed.}
 #' \item{var.plot}{For \code{movefixed}, a line plot of the proportion of variance of the first dimension over time.}
 #' \item{angle.plot}{For \code{movefixed}, a line plot of the principal angle with the biplot of all the data over time.}
 #' \item{loadings.plot}{For \code{movefixed}, a line plot of the loadings of the variables on the first dimension over time.}
 #' \item{eval.tab}{Returns a table of the measures of comparison for each level of the time variable compared to the target.}
 #' \item{fit.plot}{Returns a line plot with the fit measures that are bounded between zero and one: PS and CC. A small PS value and large CC value indicate good fit.}
 #' \item{bias.plot}{Returns a line plot with bias measures that are unbounded: AMB, MB and RMSB. Small values indicate low bias.}
-
 #'
 #' @export
 #'
@@ -257,7 +256,32 @@ evaluation <- function(bp)
       labs(x = time.var, y = "predictivity", title = "Predictivity", colour = NULL) +
       ggplot2::theme_minimal()
 
-    bp$structure <- structure_df
+    # one table per measure, all shown when bp$structure is printed
+    vars <- colnames(bp$X)
+    sub_tab <- function(prefix) {
+      out <- structure_df[, c("time", paste0(prefix, vars)), drop = FALSE]
+      names(out) <- c(time.var, vars)
+      out
+    }
+    one_col <- function(col, lab) {
+      out <- structure_df[, c("time", col), drop = FALSE]
+      names(out) <- c(time.var, lab)
+      out
+    }
+    tabs <- list(one_col("quality", "Quality"),
+                 one_col("angle", "Angle"),
+                 sub_tab("load1_"),
+                 sub_tab("predictivity_"),
+                 sub_tab("adequacy_"))
+    names(tabs) <- c("Biplot quality",
+                     "Principal angle (degrees) vs biplot of all the data",
+                     paste(dim_lab, "loadings"),
+                     "Axis predictivity",
+                     "Adequacy")
+    structure.tab <- lapply(seq_along(tabs), function(k)
+      knitr::kable(tabs[[k]], digits = 3, align = "c", caption = names(tabs)[k], row.names = FALSE))
+
+    bp$structure <- structure.tab
     bp$var.plot <- var.plot
     bp$angle.plot <- angle.plot
     bp$loadings.plot <- loadings.plot
