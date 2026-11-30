@@ -403,7 +403,7 @@ movedynamic <- function(bp, time.var, group.var, move = TRUE,hulls = TRUE,
                       scale.var = 5, auto.align = TRUE, align.time = NA, reflect = NA)
 {
 
-  bp <- check_vars_moveEZ(bp, time.var, group.var, target = NULL)
+  bp <- check_vars_moveEZ(bp, time.var, group.var)
 
   if(!is.null(group.var)) bp$group.aes <- bp$raw.X[,which(colnames(bp$raw.X) == group.var)] else
     bp$group.aes = NULL
