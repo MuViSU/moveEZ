@@ -170,10 +170,10 @@ evaluation <- function(bp)
     {
       temp <- bp$raw.X[bp$raw.X[[tvi]] == iter_levels[i], ]
       if(is_cva) {
-        bp_i <- biplotEZ::biplot(temp, scaled = bp$scaled) |> biplotEZ::CVA(classes = temp[[gvi]])
+        bp_i <- biplotEZ::biplot(temp, scaled = bp$scaled) |> biplotEZ::CVA(classes = temp[[gvi]]) |> biplotEZ::fit.measures()
         V_i <- bp_i$Mr[, 1:2]
       } else {
-        bp_i <- biplotEZ::biplot(temp, scaled = bp$scaled) |> biplotEZ::PCA()
+        bp_i <- biplotEZ::biplot(temp, scaled = bp$scaled) |> biplotEZ::PCA() |> biplotEZ::fit.measures()
         V_i <- bp_i$Vr[, 1:2]
       }
 
@@ -185,13 +185,14 @@ evaluation <- function(bp)
       sv <- svd(t(Q_ref) %*% qr.Q(qr(V_i)))$d
 
       structure_list[[i]] <- data.frame(time = iter_levels[i],
-                                        var1 = bp_i$eigenvalues[1] / sum(bp_i$eigenvalues),
+                                        quality = sum(bp_i$eigenvalues[1:2]) / sum(bp_i$eigenvalues),
                                         angle = acos(min(1, max(sv[2], 0))) * 180 / pi,
                                         t(stats::setNames(V_i[, 1], paste0("load1_", colnames(bp$X)))),
+                                        t(stats::setNames(bp_i$adequacy, paste0("adequacy_",colnames(bp$X)))),
+                                        t(stats::setNames(bp_i$axis.predictivity, paste0("predictivity_",colnames(bp$X)))),
                                         check.names = FALSE)
     }
     structure_df <- do.call(rbind, structure_list)
-    names(structure_df)[1:3] <- c(time.var, paste0(tolower(dim_lab), "_var"), "angle_deg")
 
     # Is the drift monotone? Spearman correlation with the order of the time levels
     order_t <- seq_along(iter_levels)
@@ -214,10 +215,10 @@ evaluation <- function(bp)
       ggplot2::geom_line() +
       geom_point() +
       time_scale +
-      labs(x = time.var, y = "Proportion of variance", title = paste(dim_lab, "variance")) +
+      labs(x = time.var, y = "Proportion of variance", title = "Biplot Quality") +
       ggplot2::theme_minimal()
 
-    angle.plot <- ggplot(plot_df, aes(x = .data$time_num, y = .data$angle_deg)) +
+    angle.plot <- ggplot(plot_df, aes(x = .data$time_num, y = .data$angle)) +
       ggplot2::geom_line() +
       geom_point() +
       time_scale +
@@ -235,10 +236,33 @@ evaluation <- function(bp)
       labs(x = time.var, y = paste(dim_lab, "loading"), title = paste(dim_lab, "loadings"), colour = NULL) +
       ggplot2::theme_minimal()
 
+    adequacy_long <- do.call(rbind, lapply(colnames(bp$X), function(v) {
+      data.frame(time_num = time_num, variable = v, adequacy = structure_df[[paste0("adequacy_", v)]])
+    }))
+
+    adequacy.plot <- ggplot(adequacy_long, aes(x = .data$time_num, y = .data$adequacy, colour = .data$variable)) +
+      ggplot2::geom_line() +
+      time_scale +
+      labs(x = time.var, y = "adequacy", title = "Adequacy", colour = NULL) +
+      ggplot2::theme_minimal()
+
+
+    predictivity_long <- do.call(rbind, lapply(colnames(bp$X), function(v) {
+      data.frame(time_num = time_num, variable = v, predictivity = structure_df[[paste0("predictivity_", v)]])
+    }))
+
+    predictivity.plot <- ggplot(predictivity_long, aes(x = .data$time_num, y = .data$predictivity, colour = .data$variable)) +
+      ggplot2::geom_line() +
+      time_scale +
+      labs(x = time.var, y = "predictivity", title = "Predictivity", colour = NULL) +
+      ggplot2::theme_minimal()
+
     bp$structure <- structure_df
     bp$var.plot <- var.plot
     bp$angle.plot <- angle.plot
     bp$loadings.plot <- loadings.plot
+    bp$adequacy.plot <- adequacy.plot
+    bp$predictivity.plot <- predictivity.plot
     #bp$drift.tab <- drift |>
     #  dplyr::mutate(dplyr::across(dplyr::where(is.numeric), ~ round(.x, 3))) |>
     #  knitr::kable(align = "lccc", caption = "Spearman drift test")
