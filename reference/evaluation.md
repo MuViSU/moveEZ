@@ -1,11 +1,14 @@
 # Evaluation measures
 
-This function calculates measures of comparison after generalised
-orthogonal Procrustes Analysis is performed in `movegpa`. Orthogonal
-Procrustes Analysis is used to compare a target to a testee
-configuration. The following measures are calculate: Procrustes
-Statistic (PS), Congruence Coefficient (CC), Absolute Mean Bias (AMB),
-Mean Bias (MB) and Root Mean Squared Bias (RMSB).
+For `movefixed`, the function evaluates whether the fixed frame of
+[`movefixed()`](https://muvisu.github.io/moveEZ/reference/movefixed.md),
+where the variable vectors are computed once on all the data, is
+adequate, or whether a biplot should be constructed for each time slice
+with
+[`movedynamic()`](https://muvisu.github.io/moveEZ/reference/movedynamic.md)
+or [`movegpa()`](https://muvisu.github.io/moveEZ/reference/movegpa.md).
+A PCA (or CVA) biplot is fitted to each level of the time variable and
+compared with the biplot of all the data, see Details.
 
 ## Usage
 
@@ -20,22 +23,6 @@ evaluation(bp)
   biplot object from `moveEZ`
 
 ## Value
-
-- eval.tab:
-
-  Returns a table of the measures of comparison for each level of the
-  time variable compared to the target.
-
-- fit.plot:
-
-  Returns a line plot with the fit measures that are bounded between
-  zero and one: PS and CC. A small PS value and large CC value indicate
-  good fit.
-
-- bias.plot:
-
-  Returns a line plot with bias measures that are unbounded: AMB, MB and
-  RMSB. Small values indicate low bias.
 
 - structure:
 
@@ -58,23 +45,30 @@ evaluation(bp)
   For `movefixed`, a line plot of the loadings of the variables on the
   first dimension over time.
 
-- drift.tab:
+- eval.tab:
 
-  For `movefixed`, a table of the Spearman rank correlations (rho) of
-  each quantity with time, their p-values and whether they are
-  significant at the 5% level (\*).
+  Returns a table of the measures of comparison for each level of the
+  time variable compared to the target.
+
+- fit.plot:
+
+  Returns a line plot with the fit measures that are bounded between
+  zero and one: PS and CC. A small PS value and large CC value indicate
+  good fit.
+
+- bias.plot:
+
+  Returns a line plot with bias measures that are unbounded: AMB, MB and
+  RMSB. Small values indicate low bias.
 
 ## Details
 
-For `movefixed`, the function evaluates whether the fixed frame of
-[`movefixed()`](https://muvisu.github.io/moveEZ/reference/movefixed.md),
-where the variable vectors are computed once on all the data, is
-adequate, or whether a biplot should be constructed for each time slice
-with
-[`movedynamic()`](https://muvisu.github.io/moveEZ/reference/movedynamic.md)
-or [`movegpa()`](https://muvisu.github.io/moveEZ/reference/movegpa.md).
-A PCA (or CVA) biplot is fitted to each level of the time variable and
-compared with the biplot of all the data, see Details.
+This function calculates measures of comparison after generalised
+orthogonal Procrustes Analysis is performed in `movegpa`. Orthogonal
+Procrustes Analysis is used to compare a target to a testee
+configuration. The following measures are calculate: Procrustes
+Statistic (PS), Congruence Coefficient (CC), Absolute Mean Bias (AMB),
+Mean Bias (MB) and Root Mean Squared Bias (RMSB).
 
 For `movefixed`, the following are computed for each level of the time
 variable, in the order of its levels:
@@ -92,20 +86,6 @@ variable, in the order of its levels:
   the data (as `auto.align` in
   [`movedynamic()`](https://muvisu.github.io/moveEZ/reference/movedynamic.md))
   before the loadings are compared.
-
-A Spearman rank correlation test between the order of the time levels
-and each of these quantities tests for a monotone drift over time. A
-p-value of 0.05 or more fails to reject zero correlation: there is no
-evidence that the structure of the biplot changes over time, the fixed
-frame of
-[`movefixed()`](https://muvisu.github.io/moveEZ/reference/movefixed.md)
-is adequate, and
-[`movedynamic()`](https://muvisu.github.io/moveEZ/reference/movedynamic.md)
-or [`movegpa()`](https://muvisu.github.io/moveEZ/reference/movegpa.md)
-are not needed. A p-value below 0.05 indicates a drift, and a biplot
-should be constructed for each time slice. The test only detects
-monotone trends; large but non-monotone changes are visible in the
-plots.
 
 ## Examples
 
@@ -168,8 +148,6 @@ bp <- biplotEZ::biplot(Africa_climate, scaled = TRUE) |> biplotEZ::PCA()
 results <- bp |> movefixed(time.var = "Year", group.var = "Region", hulls = TRUE,
 move = FALSE) |> evaluation()
 
-results$drift.tab
-#> NULL
 results$var.plot
 
 results$angle.plot
