@@ -15,7 +15,8 @@ axis predictivity and adequacy) for each level of the time variable. All five ar
 \item{var.plot}{For \code{movefixed}, a line plot of the proportion of variance of the first dimension over time.}
 \item{angle.plot}{For \code{movefixed}, a line plot of the principal angle with the biplot of all the data over time.}
 \item{loadings.plot}{For \code{movefixed}, a line plot of the loadings of the variables on the first dimension over time.}
-\item{eval.tab}{Returns a table of the measures of comparison for each level of the time variable compared to the target.}
+\item{eval.tab}{Returns a \code{knitr_kable} table of the measures of comparison for each level of the time variable compared to the target.}
+\item{eval.mat}{Returns a tibble of the measures of comparison for each level of the time variable compared to the target.}
 \item{fit.plot}{Returns a line plot with the fit measures that are bounded between zero and one: PS and CC. A small PS value and large CC value indicate good fit.}
 \item{bias.plot}{Returns a line plot with bias measures that are unbounded: AMB, MB and RMSB. Small values indicate low bias.}
 }

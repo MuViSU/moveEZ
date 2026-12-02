@@ -48,7 +48,7 @@ displayed as points instead.}
 
 \item{scale.var}{scaling the vectors representing the variables}
 
-\item{auto.align}{whether to align the sign of the biplot axes of every time slice to the biplot of all the data
+\item{auto.align}{whether to align the sign of the biplot vectors of every time slice to the biplot of all the data
 (\code{bp}) automatically. Default (TRUE). See Details.}
 
 \item{align.time}{a vector specifying the levels of time.var for which the biplots should be reflected, to override

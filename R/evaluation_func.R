@@ -30,7 +30,8 @@
 #' \item{var.plot}{For \code{movefixed}, a line plot of the proportion of variance of the first dimension over time.}
 #' \item{angle.plot}{For \code{movefixed}, a line plot of the principal angle with the biplot of all the data over time.}
 #' \item{loadings.plot}{For \code{movefixed}, a line plot of the loadings of the variables on the first dimension over time.}
-#' \item{eval.tab}{Returns a table of the measures of comparison for each level of the time variable compared to the target.}
+#' \item{eval.tab}{Returns a `knitr_kable` table of the measures of comparison for each level of the time variable compared to the target.}
+#' \item{eval.mat}{Returns a tibble of the measures of comparison for each level of the time variable compared to the target.}
 #' \item{fit.plot}{Returns a line plot with the fit measures that are bounded between zero and one: PS and CC. A small PS value and large CC value indicate good fit.}
 #' \item{bias.plot}{Returns a line plot with bias measures that are unbounded: AMB, MB and RMSB. Small values indicate low bias.}
 #'
@@ -66,6 +67,9 @@
 evaluation <- function(bp)
 {
   if (inherits(bp, "movegpa")){
+
+    time.var <- bp$time.var
+
     eval.tab <- vector("list", length(bp$coord_set))
 
     target <- bp$G.target
@@ -116,15 +120,16 @@ evaluation <- function(bp)
     fit_meas <- c("1-PS", "CC")
 
     eval_df <- do.call(rbind, lapply(eval.tab, function(x) {
-      year <- as.numeric(gsub("Target vs. ", "", colnames(x)))
+      time <- as.numeric(gsub("Target vs. ", "", colnames(x)))
       data.frame(
-        Year = year,
+        Time = time,
         Measure = rownames(x),
         Value = as.numeric(x[,1]),
         row.names = NULL
       )
     }))
 
+    eval.mat <- eval_df |> tidyr::pivot_wider( names_from = Measure, values_from = Value)
     eval.tab <- eval.tab |> purrr::compact() |>
       purrr::map_dfr(~ as.data.frame(t(.x)), .id = NULL) |>
       dplyr::mutate(dplyr::across(dplyr::where(is.numeric), ~ round(.x, 3))) |>
@@ -132,19 +137,20 @@ evaluation <- function(bp)
 
     fit.plot <- ggplot() +
       ggplot2::geom_line(data = eval_df |> dplyr::filter(Measure  %in% fit_meas),
-                         aes(x = Year, y = Value, color = Measure, group = Measure), linewidth = 1) +
-      labs(x = "Year", y = "Value", title = "Evaluation Metrics over Time") +
+                         aes(x = Time, y = Value, color = Measure, group = Measure), linewidth = 1) +
+      labs(x = time.var, y = "Value", title = "Evaluation Metrics over Time") +
       ggplot2::theme_minimal()
 
     bias.plot <- ggplot() +
       ggplot2::geom_line(data = eval_df |> dplyr::filter(Measure  %in% bias_meas),
-                         aes(x = Year, y = Value, color = Measure, group = Measure), linewidth = 1) +
-      labs(x = "Year", y = "Value", title = "Evaluation Metrics over Time") +
+                         aes(x = Time, y = Value, color = Measure, group = Measure), linewidth = 1) +
+      labs(x = time.var, y = "Value", title = "Evaluation Metrics over Time") +
       ggplot2::theme_minimal()
 
     bp$bias.plot <- bias.plot
     bp$fit.plot <- fit.plot
     bp$eval.tab <- eval.tab
+    bp$eval.mat <- eval.mat
     #bp$OPA_res <- OPA_res
     bp
 

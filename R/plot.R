@@ -337,7 +337,7 @@ moveplot <- movefixed
 #'   non-collinear observations per group per level of \code{time.var}; groups with fewer are
 #'   displayed as points instead.
 #' @param scale.var scaling the vectors representing the variables
-#' @param auto.align whether to align the sign of the biplot axes of every time slice to the biplot of all the data
+#' @param auto.align whether to align the sign of the biplot vectors of every time slice to the biplot of all the data
 #'   (\code{bp}) automatically. Default (TRUE). See Details.
 #' @param align.time a vector specifying the levels of time.var for which the biplots should be reflected, to override
 #'   \code{auto.align} where it does not give the desired orientation. The reflections are applied after \code{auto.align};
