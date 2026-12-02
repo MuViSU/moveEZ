@@ -476,6 +476,34 @@ with an increase in AMB and RMSB at 2000 consistent with the fit
 measures. The MB remains close to zero throughout, confirming no
 systematic directional bias in the alignment.
 
+## Static Summary: `webplot()`
+
+[`webplot()`](https://muvisu.github.io/moveEZ/reference/webplot.md)
+summarises the output of
+[`movegpa()`](https://muvisu.github.io/moveEZ/reference/movegpa.md) in a
+single static plot. Each item is drawn at its position in the target
+configuration, the centre of its web, with one arm to its aligned
+position at each level of the time variable. Short arms indicate a
+stable item; long arms indicate change. Here the display is restricted
+to July in four regions, using `item.var` to identify the months within
+a region:
+
+``` r
+
+wb <- bp |>
+  movegpa(time.var = "Year", group.var = "Region",
+          hulls = TRUE, move = FALSE, target = NULL) |>
+  webplot(item.var = "Month", which.item = "July",
+          which.group = c("MED", "SAH", "WAF", "WSAF"), hulls = TRUE)
+```
+
+![](moveEZ_files/figure-html/unnamed-chunk-22-1.png)![](moveEZ_files/figure-html/unnamed-chunk-22-2.png)
+
+Of the four regions, July in WSAF is the most stable across the decades
+and July in WAF the least. The sums of squared arm lengths per time
+level and per item are available in `wb$web.ss.time` and
+`wb$web.ss.item`.
+
 ## Additional Examples
 
 ### Alternative use of `time.var`
@@ -492,7 +520,7 @@ bp |> movefixed(time.var = "Region", group.var = "Region",
                hulls = FALSE, move = FALSE)
 ```
 
-![](moveEZ_files/figure-html/unnamed-chunk-22-1.png)
+![](moveEZ_files/figure-html/unnamed-chunk-23-1.png)
 
     #> Object of class biplot, based on 960 samples and 9 variables.
     #> 6 numeric variables.
@@ -530,7 +558,7 @@ bp_custom |> movefixed(time.var = "Year", group.var = "Region",
                       hulls = TRUE, move = FALSE)
 ```
 
-![](moveEZ_files/figure-html/unnamed-chunk-23-1.png)
+![](moveEZ_files/figure-html/unnamed-chunk-24-1.png)
 
     #> Object of class biplot, based on 960 samples and 9 variables.
     #> 6 numeric variables.
@@ -549,7 +577,7 @@ bp_pch |> movefixed(time.var = "Year", group.var = "Region",
                    hulls = FALSE, move = FALSE)
 ```
 
-![](moveEZ_files/figure-html/unnamed-chunk-24-1.png)
+![](moveEZ_files/figure-html/unnamed-chunk-25-1.png)
 
     #> Object of class biplot, based on 960 samples and 9 variables.
     #> 6 numeric variables.
