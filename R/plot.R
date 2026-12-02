@@ -1049,7 +1049,13 @@ movegpa <- function(bp, time.var, group.var, move = TRUE, hulls = TRUE,
             axis.title.y = element_blank(),
             legend.position = if (length(group_levels) == 1) "none" else "right")
   }
+
+  # time.var and group.var are kept for evaluation()
+  bp$time.var <- time.var
+  bp$group.var <- group.var
+
   class(bp) <- append(class(bp), "movegpa")
+
   if(move==TRUE)
     print(gganimate::animate(bp$plot,duration = 15,fps=10)) else
       print(bp$plot)
