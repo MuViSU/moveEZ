@@ -47,7 +47,12 @@ evaluation(bp)
 
 - eval.tab:
 
-  Returns a table of the measures of comparison for each level of the
+  Returns a `knitr_kable` table of the measures of comparison for each
+  level of the time variable compared to the target.
+
+- eval.mat:
+
+  Returns a tibble of the measures of comparison for each level of the
   time variable compared to the target.
 
 - fit.plot:

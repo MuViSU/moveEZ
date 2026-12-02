@@ -69,7 +69,7 @@ moveplot2(
 
 - auto.align:
 
-  whether to align the sign of the biplot axes of every time slice to
+  whether to align the sign of the biplot vectors of every time slice to
   the biplot of all the data (`bp`) automatically. Default (TRUE). See
   Details.
 

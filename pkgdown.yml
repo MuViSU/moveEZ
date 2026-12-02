@@ -3,7 +3,7 @@ pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
   moveEZ: moveEZ.html
-last_built: 2026-11-30T16:27Z
+last_built: 2026-12-02T11:01Z
 urls:
   reference: https://muvisu.github.io/moveEZ/reference
   article: https://muvisu.github.io/moveEZ/articles
