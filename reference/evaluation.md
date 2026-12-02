@@ -32,8 +32,9 @@ evaluation(bp)
 
 - var.plot:
 
-  For `movefixed`, a line plot of the proportion of variance of the
-  first dimension over time.
+  For `movefixed`, a line plot of the quality of the two dimensional
+  biplot of each time slice (the proportion of variance explained by its
+  first two dimensions) over time.
 
 - angle.plot:
 
@@ -78,8 +79,8 @@ Mean Bias (MB) and Root Mean Squared Bias (RMSB).
 For `movefixed`, the following are computed for each level of the time
 variable, in the order of its levels:
 
-- the proportion of variance explained by the first dimension of the
-  biplot of that time slice,
+- the quality of the biplot of that time slice: the proportion of
+  variance explained by its first two dimensions,
 
 - the largest principal angle (in degrees) between the two dimensional
   subspace of the biplot of that time slice and that of the biplot of

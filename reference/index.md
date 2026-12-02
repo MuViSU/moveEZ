@@ -25,3 +25,5 @@
 - [`movegpa()`](https://muvisu.github.io/moveEZ/reference/movegpa.md)
   [`moveplot3()`](https://muvisu.github.io/moveEZ/reference/movegpa.md)
   : movegpa
+- [`webplot()`](https://muvisu.github.io/moveEZ/reference/webplot.md) :
+  webplot

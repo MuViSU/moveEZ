@@ -67,7 +67,8 @@ variable and compared with the biplot of all the data, see Details.</p>
 axis predictivity and adequacy) for each level of the time variable. All five are shown when it is printed.</p></dd>
 
 <dt>var.plot</dt>
-<dd><p>For <code>movefixed</code>, a line plot of the proportion of variance of the first dimension over time.</p></dd>
+<dd><p>For <code>movefixed</code>, a line plot of the quality of the two dimensional biplot of each time slice
+(the proportion of variance explained by its first two dimensions) over time.</p></dd>
 
 <dt>angle.plot</dt>
 <dd><p>For <code>movefixed</code>, a line plot of the principal angle with the biplot of all the data over time.</p></dd>
@@ -94,7 +95,8 @@ axis predictivity and adequacy) for each level of the time variable. All five ar
 is performed in <code>movegpa</code>. Orthogonal Procrustes Analysis is used to compare a target to a testee configuration.
 The following measures are calculate: Procrustes Statistic (PS), Congruence Coefficient (CC), Absolute Mean Bias (AMB),
 Mean Bias (MB) and Root Mean Squared Bias (RMSB).</p>
-<p>For <code>movefixed</code>, the following are computed for each level of the time variable, in the order of its levels:</p><ul><li><p>the proportion of variance explained by the first dimension of the biplot of that time slice,</p></li>
+<p>For <code>movefixed</code>, the following are computed for each level of the time variable, in the order of its levels:</p><ul><li><p>the quality of the biplot of that time slice: the proportion of variance explained by its first two
+dimensions,</p></li>
 <li><p>the largest principal angle (in degrees) between the two dimensional subspace of the biplot of that time
 slice and that of the biplot of all the data. Zero means that the time slice spans the same plane,</p></li>
 <li><p>the loadings of the variables on the first dimension. The sign of each eigenvector is arbitrary, so the
