@@ -13,3 +13,6 @@
 ^\.positai$
 ^\.claude$
 ^Meta$
+^dev$
+^README\.html$
+^Rplots\.pdf$

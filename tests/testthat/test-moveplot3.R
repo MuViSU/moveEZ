@@ -5,7 +5,7 @@ n_slice <- nrow(climate) / length(years)
 out <- no_plot(moveplot3(bp, time.var = "Year", group.var = "Region", move = FALSE))
 
 test_that("moveplot3 returns the configurations before and after GPA", {
-  expect_s3_class(out, c("biplot", "PCA", "moveplot3"), exact = TRUE)
+  expect_s3_class(out, c("biplot", "PCA", "movegpa"), exact = TRUE)
   expect_equal(out$iter_levels, years)
 
   expect_length(out$coord_set, length(years))

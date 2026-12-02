@@ -12,7 +12,8 @@ evaluation(bp)
 \value{
 \item{structure}{For \code{movefixed}, five tables (quality, principal angle, loadings on the first dimension,
 axis predictivity and adequacy) for each level of the time variable. All five are shown when it is printed.}
-\item{var.plot}{For \code{movefixed}, a line plot of the proportion of variance of the first dimension over time.}
+\item{var.plot}{For \code{movefixed}, a line plot of the quality of the two dimensional biplot of each time slice
+(the proportion of variance explained by its first two dimensions) over time.}
 \item{angle.plot}{For \code{movefixed}, a line plot of the principal angle with the biplot of all the data over time.}
 \item{loadings.plot}{For \code{movefixed}, a line plot of the loadings of the variables on the first dimension over time.}
 \item{eval.tab}{Returns a \code{knitr_kable} table of the measures of comparison for each level of the time variable compared to the target.}
@@ -34,7 +35,8 @@ Mean Bias (MB) and Root Mean Squared Bias (RMSB).
 
 For \code{movefixed}, the following are computed for each level of the time variable, in the order of its levels:
 \itemize{
-\item the proportion of variance explained by the first dimension of the biplot of that time slice,
+\item the quality of the biplot of that time slice: the proportion of variance explained by its first two
+dimensions,
 \item the largest principal angle (in degrees) between the two dimensional subspace of the biplot of that time
 slice and that of the biplot of all the data. Zero means that the time slice spans the same plane,
 \item the loadings of the variables on the first dimension. The sign of each eigenvector is arbitrary, so the

@@ -54,5 +54,5 @@ test_that("moveplot3 reports rows removed by biplot() and NAs in target", {
   target_na <- Africa_climate_target
   target_na[[which(sapply(target_na, is.numeric))[1]]][1] <- NA
   expect_error(moveplot3(bp, time.var = "Year", group.var = "Region", move = FALSE, target = target_na),
-               "target contains missing values")
+               "Target contains missing values")
 })

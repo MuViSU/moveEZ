@@ -16,7 +16,8 @@
 #' @details
 #' For \code{movefixed}, the following are computed for each level of the time variable, in the order of its levels:
 #' \itemize{
-#'   \item the proportion of variance explained by the first dimension of the biplot of that time slice,
+#'   \item the quality of the biplot of that time slice: the proportion of variance explained by its first two
+#'     dimensions,
 #'   \item the largest principal angle (in degrees) between the two dimensional subspace of the biplot of that time
 #'     slice and that of the biplot of all the data. Zero means that the time slice spans the same plane,
 #'   \item the loadings of the variables on the first dimension. The sign of each eigenvector is arbitrary, so the
@@ -27,7 +28,8 @@
 #' @returns
 #' \item{structure}{For \code{movefixed}, five tables (quality, principal angle, loadings on the first dimension,
 #'   axis predictivity and adequacy) for each level of the time variable. All five are shown when it is printed.}
-#' \item{var.plot}{For \code{movefixed}, a line plot of the proportion of variance of the first dimension over time.}
+#' \item{var.plot}{For \code{movefixed}, a line plot of the quality of the two dimensional biplot of each time slice
+#'   (the proportion of variance explained by its first two dimensions) over time.}
 #' \item{angle.plot}{For \code{movefixed}, a line plot of the principal angle with the biplot of all the data over time.}
 #' \item{loadings.plot}{For \code{movefixed}, a line plot of the loadings of the variables on the first dimension over time.}
 #' \item{eval.tab}{Returns a `knitr_kable` table of the measures of comparison for each level of the time variable compared to the target.}
@@ -119,17 +121,27 @@ evaluation <- function(bp)
     bias_meas <- c("AMB", "MB", "RMSB")
     fit_meas <- c("1-PS", "CC")
 
-    eval_df <- do.call(rbind, lapply(eval.tab, function(x) {
-      time <- as.numeric(gsub("Target vs. ", "", colnames(x)))
+    # time on a numeric axis when the levels are numbers (e.g. years), else in the order of the levels
+    iter_levels <- as.character(bp$iter_levels)
+    order_t <- seq_along(iter_levels)
+    time_num <- suppressWarnings(as.numeric(iter_levels))
+    numeric_time <- !anyNA(time_num)
+    if(!numeric_time) time_num <- order_t
+    time_scale <- ggplot2::scale_x_continuous(breaks = if(numeric_time) ggplot2::waiver() else order_t,
+                                              labels = if(numeric_time) ggplot2::waiver() else iter_levels)
+
+    eval_df <- do.call(rbind, lapply(order_t, function(i) {
       data.frame(
-        Time = time,
-        Measure = rownames(x),
-        Value = as.numeric(x[,1]),
+        Time = time_num[i],
+        Measure = rownames(eval.tab[[i]]),
+        Value = as.numeric(eval.tab[[i]][,1]),
         row.names = NULL
       )
     }))
 
     eval.mat <- eval_df |> tidyr::pivot_wider( names_from = Measure, values_from = Value)
+    # the levels themselves, not their order, when they are not numbers
+    if(!numeric_time) eval.mat$Time <- iter_levels[eval.mat$Time]
     eval.tab <- eval.tab |> purrr::compact() |>
       purrr::map_dfr(~ as.data.frame(t(.x)), .id = NULL) |>
       dplyr::mutate(dplyr::across(dplyr::where(is.numeric), ~ round(.x, 3))) |>
@@ -138,12 +150,14 @@ evaluation <- function(bp)
     fit.plot <- ggplot() +
       ggplot2::geom_line(data = eval_df |> dplyr::filter(Measure  %in% fit_meas),
                          aes(x = Time, y = Value, color = Measure, group = Measure), linewidth = 1) +
+      time_scale +
       labs(x = time.var, y = "Value", title = "Evaluation Metrics over Time") +
       ggplot2::theme_minimal()
 
     bias.plot <- ggplot() +
       ggplot2::geom_line(data = eval_df |> dplyr::filter(Measure  %in% bias_meas),
                          aes(x = Time, y = Value, color = Measure, group = Measure), linewidth = 1) +
+      time_scale +
       labs(x = time.var, y = "Value", title = "Evaluation Metrics over Time") +
       ggplot2::theme_minimal()
 
