@@ -405,6 +405,27 @@ with an increase in AMB and RMSB at 2000 consistent with the fit measures.
 The MB remains close to zero throughout, confirming no systematic directional
 bias in the alignment.
 
+# Static Summary: `webplot()`
+
+`webplot()` summarises the output of `movegpa()` in a single static plot. Each
+item is drawn at its position in the target configuration, the centre of its
+web, with one arm to its aligned position at each level of the time variable.
+Short arms indicate a stable item; long arms indicate change. Here the display
+is restricted to July in four regions, using `item.var` to identify the months
+within a region:
+
+```{r, warning=FALSE, message=FALSE, results="hide"}
+wb <- bp |>
+  movegpa(time.var = "Year", group.var = "Region",
+          hulls = TRUE, move = FALSE, target = NULL) |>
+  webplot(item.var = "Month", which.item = "July",
+          which.group = c("MED", "SAH", "WAF", "WSAF"), hulls = TRUE)
+```
+
+Of the four regions, July in WSAF is the most stable across the decades and
+July in WAF the least. The sums of squared arm lengths per time level and per
+item are available in `wb$web.ss.time` and `wb$web.ss.item`.
+
 # Additional Examples
 
 ## Alternative use of `time.var`
