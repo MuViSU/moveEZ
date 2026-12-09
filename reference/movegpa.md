@@ -83,7 +83,8 @@ moveplot3(
 - coord_set:
 
   The coordinates of the configurations before applying Generalised
-  Orthogonal Procrustes Analysis.
+  Orthogonal Procrustes Analysis (after the sign alignment when
+  `target = NULL`).
 
 - GPA_list:
 
@@ -96,7 +97,7 @@ moveplot3(
 
 - target.plot:
 
-  PCA biplot of the target data set plotted in a separate figure.
+  PCA or CVA biplot of the target data set plotted in a separate figure.
 
 ## Details
 
@@ -117,6 +118,18 @@ observations at every level of `time.var`, removed rows will usually
 cause it to stop; impute the missing values, or remove the affected
 samples at every time level, beforehand. The same applies to `target`,
 which may not contain missing values.
+
+A biplot of the same type as `bp` is fitted to every level of `time.var`
+(and to `target`): a PCA biplot for a PCA `bp` and a CVA biplot, with
+`group.var` as the classes, for a CVA `bp`.
+
+The sign of a principal component or canonical variate is arbitrary.
+When `target = NULL`, the dimensions of every time slice are therefore
+sign-aligned to the biplot of all the data before GPA, as `auto.align`
+does in
+[`movedynamic()`](https://muvisu.github.io/moveEZ/reference/movedynamic.md);
+samples and variables are reflected together. A supplied `target` fixes
+the orientation itself and the time slices are left as they are.
 
 ## Examples
 
@@ -141,4 +154,13 @@ move = FALSE, target = Africa_climate_target)
 #> Object of class biplot, based on 960 samples and 9 variables.
 #> 6 numeric variables.
 #> 3 categorical variables.
+# CVA biplot
+bp <- biplot(Africa_climate, scaled = TRUE) |> CVA(classes = Africa_climate$Region)
+bp |> movegpa(time.var = "Year", group.var = "Region", hulls = TRUE,
+move = FALSE, target = NULL)
+
+#> Object of class biplot, based on 960 samples and 9 variables.
+#> 6 numeric variables.
+#> 3 categorical variables.
+#> 10 classes: ARP CAF ESAF MDG MED NEAF SAH SEAF WAF WSAF 
 ```
