@@ -8,7 +8,9 @@
 #' This function calculates measures of comparison after generalised orthogonal Procrustes Analysis
 #' is performed in \code{movegpa}. Orthogonal Procrustes Analysis is used to compare a target to a testee configuration.
 #' The following measures are calculate: Procrustes Statistic (PS), Congruence Coefficient (CC), Absolute Mean Bias (AMB),
-#' Mean Bias (MB) and Root Mean Squared Bias (RMSB).
+#' Mean Bias (MB) and Root Mean Squared Bias (RMSB). The bias measures are computed after each configuration is
+#' aligned to the target (rotation, reflection and scaling), so that they do not depend on the orientation of the
+#' configuration.
 #'
 #'
 #' @param bp biplot object from \code{moveEZ}
@@ -35,7 +37,7 @@
 #' \item{eval.tab}{Returns a `knitr_kable` table of the measures of comparison for each level of the time variable compared to the target.}
 #' \item{eval.mat}{Returns a tibble of the measures of comparison for each level of the time variable compared to the target.}
 #' \item{fit.plot}{Returns a line plot with the fit measures that are bounded between zero and one: PS and CC. A small PS value and large CC value indicate good fit.}
-#' \item{bias.plot}{Returns a line plot with bias measures that are unbounded: AMB, MB and RMSB. Small values indicate low bias.}
+#' \item{bias.plot}{Returns a line plot with bias measures that are unbounded: AMB, MB and RMSB, computed after each configuration is aligned to the target. Small values indicate low bias.}
 #'
 #' @export
 #'
@@ -98,17 +100,19 @@ evaluation <- function(bp)
       #translation should be close to zero, since PCA solutions are centred
       b.fact <- as.vector(1/n.Y * t(target - s.fact * testee %*% A.mat)%*%rep(1,n.Y))
 
-      X.new <- b.fact + s.fact*testee%*%A.mat
+      # the testee aligned to the target: fit and bias are both measured on this configuration
+      aligned <- s.fact*testee%*%A.mat
 
-      Res.SS <- sum(diag(t(((s.fact*testee%*%A.mat)-target))%*%((s.fact*testee%*%A.mat)-target)))
+      Res.SS <- sum(diag(t(aligned-target)%*%(aligned-target)))
 
       #OPA_res[[i]] <- list(A.mat, s.fact, b.fact)
 
       PS <- Res.SS/sum(diag(t(target)%*%target))
       CC <- sum(stats::dist(testee) * stats::dist(target))/(sqrt(sum(stats::dist(testee)^2)) * sqrt(sum(stats::dist(target)^2)))
-      RMSB <- ((sum(sum((target-testee)^2)))/length(testee))^(0.5)
-      MB <- (sum(sum((target-testee)^1)))/length(testee)
-      AMB <- (sum(sum(abs(target-testee))))/length(testee)
+      # bias is measured after alignment, so that it does not depend on orientation
+      RMSB <- ((sum(sum((target-aligned)^2)))/length(aligned))^(0.5)
+      MB <- (sum(sum((target-aligned)^1)))/length(aligned)
+      AMB <- (sum(sum(abs(target-aligned))))/length(aligned)
 
       REStable <- data.frame(c(1-PS, CC, AMB, MB, RMSB))
       colnames(REStable) <- paste("Target vs. ",bp$iter_levels[i], sep="")

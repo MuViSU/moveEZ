@@ -400,10 +400,9 @@ that warrants closer investigation.
 results$bias.plot
 ```
 
-The initial bias at 1950 is high but decreases and stabilises from 1960,
-with an increase in AMB and RMSB at 2000 consistent with the fit measures.
-The MB remains close to zero throughout, confirming no systematic directional
-bias in the alignment.
+The bias measures are computed after each configuration is aligned to the
+target. The bias is highest in 2000 and second highest in 1950, consistent
+with the fit measures. The MB remains close to zero throughout.
 
 # Static Summary: `webplot()`
 

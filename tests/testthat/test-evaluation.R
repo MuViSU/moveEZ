@@ -26,9 +26,9 @@ test_that("PS and CC are invariant to rotation and scaling of the testee", {
   m <- measures(ev)
   expect_equal(unname(m[, "1-PS"]), c(1, 1))
   expect_equal(unname(m[, "CC"]), c(1, 1))
-  # bias measures compare the coordinates as they are
-  expect_gt(m[1, "RMSB"], 0)
-  expect_gt(m[2, "RMSB"], m[1, "RMSB"])
+  # after alignment the bias measures are also invariant
+  expect_equal(unname(m[, "RMSB"]), c(0, 0))
+  expect_equal(unname(m[, "AMB"]), c(0, 0))
 })
 
 test_that("an unrelated configuration fits worse than a noisy copy of the target", {
@@ -43,7 +43,15 @@ test_that("an unrelated configuration fits worse than a noisy copy of the target
 
 test_that("the bias measures pick up a translation of the testee", {
   m <- measures(evaluation(fake_movegpa(target, list(target + 1))))
-  expect_equal(unname(m[1, c("AMB", "MB", "RMSB")]), c(1, -1, 1))
+  # the alignment does not translate, so the shift remains, but the scaling changes its size
+  expect_lt(m[1, "MB"], 0)
+  expect_gt(m[1, "RMSB"], 0)
+})
+
+test_that("a reflected configuration has no bias after alignment", {
+  reflected <- target %*% diag(c(-1, 1))
+  m <- measures(evaluation(fake_movegpa(target, list(reflected))))
+  expect_equal(unname(m[1, c("AMB", "MB", "RMSB")]), c(0, 0, 0))
 })
 
 test_that("time levels that are not numbers are kept in the order of the levels", {

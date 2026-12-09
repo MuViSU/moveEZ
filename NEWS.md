@@ -1,5 +1,7 @@
 ## moveEZ (development version)
 
+`evaluation()` now computes the bias measures (AMB, MB, RMSB) after each configuration is aligned to the target. Previously the unaligned coordinates were used, so a reflected time level had a large bias. Bias values will differ from earlier versions; PS and CC are unchanged.
+
 `moveplot2()` gains `auto.align` (default `TRUE`), which aligns the sign of the dimensions of every time slice to those of the biplot of all the data, so that slices are no longer reflections of one another because of the sign indeterminacy of the eigenvectors. This changes the default output of `moveplot2()`; use `auto.align = FALSE` for the previous behaviour. `align.time` and `reflect` are kept as a manual override and are applied after the automatic alignment.
 
 `moveplot()`, `moveplot2()` and `moveplot3()` now validate `time.var` and `group.var` before plotting. Both must name factor columns of the data supplied to `biplot()`; a numeric (e.g. integer year), character or misspelt column now stops with an informative error explaining how to fix it, instead of failing downstream. Levels of `time.var` without observations are dropped, which previously caused `moveplot2()` and `moveplot3()` to stop.

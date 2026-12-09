@@ -19,7 +19,7 @@ axis predictivity and adequacy) for each level of the time variable. All five ar
 \item{eval.tab}{Returns a \code{knitr_kable} table of the measures of comparison for each level of the time variable compared to the target.}
 \item{eval.mat}{Returns a tibble of the measures of comparison for each level of the time variable compared to the target.}
 \item{fit.plot}{Returns a line plot with the fit measures that are bounded between zero and one: PS and CC. A small PS value and large CC value indicate good fit.}
-\item{bias.plot}{Returns a line plot with bias measures that are unbounded: AMB, MB and RMSB. Small values indicate low bias.}
+\item{bias.plot}{Returns a line plot with bias measures that are unbounded: AMB, MB and RMSB, computed after each configuration is aligned to the target. Small values indicate low bias.}
 }
 \description{
 For \code{movefixed}, the function evaluates whether the fixed frame of \code{movefixed()}, where the variable
@@ -31,7 +31,9 @@ variable and compared with the biplot of all the data, see Details.
 This function calculates measures of comparison after generalised orthogonal Procrustes Analysis
 is performed in \code{movegpa}. Orthogonal Procrustes Analysis is used to compare a target to a testee configuration.
 The following measures are calculate: Procrustes Statistic (PS), Congruence Coefficient (CC), Absolute Mean Bias (AMB),
-Mean Bias (MB) and Root Mean Squared Bias (RMSB).
+Mean Bias (MB) and Root Mean Squared Bias (RMSB). The bias measures are computed after each configuration is
+aligned to the target (rotation, reflection and scaling), so that they do not depend on the orientation of the
+configuration.
 
 For \code{movefixed}, the following are computed for each level of the time variable, in the order of its levels:
 \itemize{
