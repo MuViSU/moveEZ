@@ -2,6 +2,12 @@
 
 ## moveEZ (development version)
 
+[`evaluation()`](https://muvisu.github.io/moveEZ/reference/evaluation.md)
+now computes the bias measures (AMB, MB, RMSB) after each configuration
+is aligned to the target. Previously the unaligned coordinates were
+used, so a reflected time level had a large bias. Bias values will
+differ from earlier versions; PS and CC are unchanged.
+
 [`moveplot2()`](https://muvisu.github.io/moveEZ/reference/movedynamic.md)
 gains `auto.align` (default `TRUE`), which aligns the sign of the
 dimensions of every time slice to those of the biplot of all the data,

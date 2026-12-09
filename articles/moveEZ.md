@@ -438,14 +438,14 @@ results$eval.tab
 
 |                 | 1-PS  |  CC   |  AMB  |   MB   | RMSB  |
 |:----------------|:-----:|:-----:|:-----:|:------:|:-----:|
-| Target vs. 1950 | 0.909 | 0.979 | 1.535 | 0.007  | 2.280 |
-| Target vs. 1960 | 0.939 | 0.985 | 0.273 | -0.008 | 0.347 |
-| Target vs. 1970 | 0.946 | 0.987 | 0.245 | -0.007 | 0.326 |
-| Target vs. 1980 | 0.954 | 0.987 | 0.230 | -0.008 | 0.303 |
-| Target vs. 1990 | 0.955 | 0.989 | 0.234 | -0.005 | 0.302 |
-| Target vs. 2000 | 0.877 | 0.973 | 0.377 | -0.007 | 0.510 |
-| Target vs. 2010 | 0.947 | 0.989 | 0.251 | -0.007 | 0.322 |
-| Target vs. 2020 | 0.956 | 0.988 | 0.217 | -0.006 | 0.287 |
+| Target vs. 1950 | 0.909 | 0.979 | 0.290 | -0.002 | 0.405 |
+| Target vs. 1960 | 0.939 | 0.985 | 0.264 | -0.007 | 0.332 |
+| Target vs. 1970 | 0.946 | 0.987 | 0.229 | -0.007 | 0.311 |
+| Target vs. 1980 | 0.954 | 0.987 | 0.218 | -0.007 | 0.288 |
+| Target vs. 1990 | 0.955 | 0.989 | 0.218 | -0.005 | 0.285 |
+| Target vs. 2000 | 0.877 | 0.973 | 0.359 | -0.006 | 0.471 |
+| Target vs. 2010 | 0.947 | 0.989 | 0.241 | -0.007 | 0.310 |
+| Target vs. 2020 | 0.956 | 0.988 | 0.218 | -0.005 | 0.282 |
 
 Measures of comparison {.table}
 
@@ -471,10 +471,10 @@ results$bias.plot
 
 ![](moveEZ_files/figure-html/unnamed-chunk-21-1.png)
 
-The initial bias at 1950 is high but decreases and stabilises from 1960,
-with an increase in AMB and RMSB at 2000 consistent with the fit
-measures. The MB remains close to zero throughout, confirming no
-systematic directional bias in the alignment.
+The bias measures are computed after each configuration is aligned to
+the target. The bias is highest in 2000 and second highest in 1950,
+consistent with the fit measures. The MB remains close to zero
+throughout.
 
 ## Static Summary: `webplot()`
 

@@ -65,7 +65,8 @@ evaluation(bp)
 - bias.plot:
 
   Returns a line plot with bias measures that are unbounded: AMB, MB and
-  RMSB. Small values indicate low bias.
+  RMSB, computed after each configuration is aligned to the target.
+  Small values indicate low bias.
 
 ## Details
 
@@ -74,7 +75,10 @@ orthogonal Procrustes Analysis is performed in `movegpa`. Orthogonal
 Procrustes Analysis is used to compare a target to a testee
 configuration. The following measures are calculate: Procrustes
 Statistic (PS), Congruence Coefficient (CC), Absolute Mean Bias (AMB),
-Mean Bias (MB) and Root Mean Squared Bias (RMSB).
+Mean Bias (MB) and Root Mean Squared Bias (RMSB). The bias measures are
+computed after each configuration is aligned to the target (rotation,
+reflection and scaling), so that they do not depend on the orientation
+of the configuration.
 
 For `movefixed`, the following are computed for each level of the time
 variable, in the order of its levels:
@@ -109,14 +113,14 @@ results$eval.tab
 #> 
 #> |                | 1-PS  |  CC   |  AMB  |   MB   | RMSB  |
 #> |:---------------|:-----:|:-----:|:-----:|:------:|:-----:|
-#> |Target vs. 1950 | 0.909 | 0.979 | 1.535 | 0.007  | 2.280 |
-#> |Target vs. 1960 | 0.939 | 0.985 | 0.273 | -0.008 | 0.347 |
-#> |Target vs. 1970 | 0.946 | 0.987 | 0.245 | -0.007 | 0.326 |
-#> |Target vs. 1980 | 0.954 | 0.987 | 0.230 | -0.008 | 0.303 |
-#> |Target vs. 1990 | 0.955 | 0.989 | 0.234 | -0.005 | 0.302 |
-#> |Target vs. 2000 | 0.877 | 0.973 | 0.377 | -0.007 | 0.510 |
-#> |Target vs. 2010 | 0.947 | 0.989 | 0.251 | -0.007 | 0.322 |
-#> |Target vs. 2020 | 0.956 | 0.988 | 0.217 | -0.006 | 0.287 |
+#> |Target vs. 1950 | 0.909 | 0.979 | 0.290 | -0.002 | 0.405 |
+#> |Target vs. 1960 | 0.939 | 0.985 | 0.264 | -0.007 | 0.332 |
+#> |Target vs. 1970 | 0.946 | 0.987 | 0.229 | -0.007 | 0.311 |
+#> |Target vs. 1980 | 0.954 | 0.987 | 0.218 | -0.007 | 0.288 |
+#> |Target vs. 1990 | 0.955 | 0.989 | 0.218 | -0.005 | 0.285 |
+#> |Target vs. 2000 | 0.877 | 0.973 | 0.359 | -0.006 | 0.471 |
+#> |Target vs. 2010 | 0.947 | 0.989 | 0.241 | -0.007 | 0.310 |
+#> |Target vs. 2020 | 0.956 | 0.988 | 0.218 | -0.005 | 0.282 |
 results$fit.plot
 
 results$bias.plot
@@ -136,14 +140,14 @@ results$eval.tab
 #> 
 #> |                | 1-PS  |  CC   |  AMB  |   MB   | RMSB  |
 #> |:---------------|:-----:|:-----:|:-----:|:------:|:-----:|
-#> |Target vs. 1950 | 0.789 | 0.956 | 0.498 | 0.005  | 0.655 |
-#> |Target vs. 1960 | 0.826 | 0.956 | 1.628 | -0.010 | 2.337 |
-#> |Target vs. 1970 | 0.795 | 0.952 | 1.647 | -0.009 | 2.345 |
-#> |Target vs. 1980 | 0.843 | 0.960 | 1.581 | -0.010 | 2.319 |
-#> |Target vs. 1990 | 0.830 | 0.960 | 1.625 | -0.007 | 2.332 |
-#> |Target vs. 2000 | 0.753 | 0.945 | 1.697 | -0.009 | 2.349 |
-#> |Target vs. 2010 | 0.838 | 0.964 | 1.603 | -0.009 | 2.318 |
-#> |Target vs. 2020 | 0.872 | 0.971 | 1.578 | -0.008 | 2.283 |
+#> |Target vs. 1950 | 0.789 | 0.956 | 0.484 | 0.004  | 0.629 |
+#> |Target vs. 1960 | 0.826 | 0.956 | 0.447 | 0.002  | 0.570 |
+#> |Target vs. 1970 | 0.795 | 0.952 | 0.482 | 0.002  | 0.619 |
+#> |Target vs. 1980 | 0.843 | 0.960 | 0.410 | 0.002  | 0.542 |
+#> |Target vs. 1990 | 0.830 | 0.960 | 0.438 | 0.003  | 0.564 |
+#> |Target vs. 2000 | 0.753 | 0.945 | 0.514 | 0.001  | 0.680 |
+#> |Target vs. 2010 | 0.838 | 0.964 | 0.412 | -0.001 | 0.550 |
+#> |Target vs. 2020 | 0.872 | 0.971 | 0.385 | 0.002  | 0.489 |
 results$fit.plot
 
 results$bias.plot
