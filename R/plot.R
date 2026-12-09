@@ -758,13 +758,23 @@ moveplot2 <- movedynamic
 #' impute the missing values, or remove the affected samples at every time level, beforehand.
 #' The same applies to \code{target}, which may not contain missing values.
 #'
+#' A biplot of the same type as \code{bp} is fitted to every level of \code{time.var} (and to
+#' \code{target}): a PCA biplot for a PCA \code{bp} and a CVA biplot, with \code{group.var} as the
+#' classes, for a CVA \code{bp}.
+#'
+#' The sign of a principal component or canonical variate is arbitrary. When \code{target = NULL}, the dimensions of
+#' every time slice are therefore sign-aligned to the biplot of all the data before GPA, as
+#' \code{auto.align} does in \code{\link{movedynamic}()}; samples and variables are reflected together.
+#' A supplied \code{target} fixes the orientation itself and the time slices are left as they are.
+#'
 #' @returns
 #' \item{bp}{Returns the elements of the biplot object \code{bp} from \code{biplotEZ}.}
 #' \item{iter_levels}{The levels of the time variable.}
-#' \item{coord_set}{The coordinates of the configurations before applying Generalised Orthogonal Procrustes Analysis.}
+#' \item{coord_set}{The coordinates of the configurations before applying Generalised Orthogonal Procrustes Analysis
+#'   (after the sign alignment when \code{target = NULL}).}
 #' \item{GPA_list}{The coordinates of the configurations after applying Generalised Orthogonal Procrustes Analysis.}
 #' \item{plot}{An animated or a facet of biplots based on the dynamic frame.}
-#' \item{target.plot}{PCA biplot of the target data set plotted in a separate figure.}
+#' \item{target.plot}{PCA or CVA biplot of the target data set plotted in a separate figure.}
 #'
 #' @export
 #'
@@ -780,6 +790,10 @@ moveplot2 <- movedynamic
 #' move = TRUE, target = NULL)}}
 #' bp |> movegpa(time.var = "Year", group.var = "Region", hulls = TRUE,
 #' move = FALSE, target = Africa_climate_target)
+#' # CVA biplot
+#' bp <- biplot(Africa_climate, scaled = TRUE) |> CVA(classes = Africa_climate$Region)
+#' bp |> movegpa(time.var = "Year", group.var = "Region", hulls = TRUE,
+#' move = FALSE, target = NULL)
 movegpa <- function(bp, time.var, group.var, move = TRUE, hulls = TRUE,
                       scale.var = 5, target = NULL)
 {
@@ -840,7 +854,12 @@ movegpa <- function(bp, time.var, group.var, move = TRUE, hulls = TRUE,
     # Filter data by custom years
 
     temp <- bp$raw.X |> dplyr::filter(bp$raw.X[[tvi]] == iter_levels[i])
-    bp_list[[i]] <- biplotEZ::biplot(temp,scaled=bp$scaled) |> biplotEZ::PCA(group.aes = temp[[gvi]])
+    # the same type of biplot as bp; for CVA the canonical vectors (Mr) take the place of Vr
+    if(inherits(bp, "CVA")) {
+      bp_list[[i]] <- biplotEZ::biplot(temp,scaled=bp$scaled) |> biplotEZ::CVA(classes = temp[[gvi]])
+      bp_list[[i]]$Vr <- bp_list[[i]]$Mr
+    } else
+      bp_list[[i]] <- biplotEZ::biplot(temp,scaled=bp$scaled) |> biplotEZ::PCA(group.aes = temp[[gvi]])
     colnames(bp_list[[i]]$Z) <- c("V1","V2")
     Z_list[[i]] <- dplyr::as_tibble(bp_list[[i]]$Z)
     Z_list[[i]] <- suppressMessages(dplyr::bind_cols(Z_list[[i]], bp_list[[i]]$Xcat))
@@ -869,6 +888,21 @@ movegpa <- function(bp, time.var, group.var, move = TRUE, hulls = TRUE,
     coord_set[[i]] <- dplyr::bind_rows(Z_temp[c("V1","V2")], Vr_temp[c("V1","V2")])
   }
 
+  # Sign indeterminacy: with the group average as target, reflect the dimensions of every time
+  # slice pointing away from the biplot of all the data (as auto.align in movedynamic()).
+  # Samples and vectors are reflected together. A supplied target fixes the orientation itself.
+  if(is.null(target))
+  {
+    V_ref <- if(inherits(bp, "CVA")) bp$Mr[, 1:2] else bp$Vr[, 1:2]
+    for (i in 1:iterations)
+    {
+      signs <- ifelse(colSums(as.matrix(bp_list[[i]]$Vr[, 1:2]) * V_ref) < 0, -1, 1)
+      aligned <- as.matrix(coord_set[[i]]) %*% diag(signs)
+      colnames(aligned) <- c("V1","V2")
+      coord_set[[i]] <- dplyr::as_tibble(aligned)
+    }
+  }
+
   # determine sizes after final coord_set
   Z_split <- nrow(Z_temp)
   Vr_split <- nrow(Vr_temp)
@@ -876,7 +910,11 @@ movegpa <- function(bp, time.var, group.var, move = TRUE, hulls = TRUE,
 
   if(!is.null(target))
   {
-    temp <- biplotEZ::biplot(target,scaled=bp$scaled) |> biplotEZ::PCA(group.aes = target[[gviT]])
+    temp <- biplotEZ::biplot(target,scaled=bp$scaled)
+    if(inherits(bp, "CVA")) {
+      temp <- temp |> biplotEZ::CVA(classes = target[[gviT]])
+      temp$Vr <- temp$Mr
+    } else temp <- temp |> biplotEZ::PCA(group.aes = target[[gviT]])
 
     G.target <- rbind(temp$Z, temp$Vr)
 
@@ -887,8 +925,11 @@ movegpa <- function(bp, time.var, group.var, move = TRUE, hulls = TRUE,
 
     GPA.out <- GPAbin::GPA(coord_set, G.target=G.target)
 
-    #printing PCA biplot of target
-    bp$target.plot <- biplotEZ::biplot(target,scaled=bp$scaled) |> biplotEZ::PCA() |>
+    #printing biplot of target
+    bp$target.plot <- biplotEZ::biplot(target,scaled=bp$scaled)
+    bp$target.plot <- if(inherits(bp, "CVA")) bp$target.plot |> biplotEZ::CVA(classes = target[[gviT]]) else
+      bp$target.plot |> biplotEZ::PCA()
+    bp$target.plot <- bp$target.plot |>
       movefixed(time.var = colnames(target)[tviT], group.var = colnames(target)[gviT], move = FALSE, hulls = TRUE)
   } else {
     GPA.out <- GPAbin::GPA(coord_set, G.target=NULL)

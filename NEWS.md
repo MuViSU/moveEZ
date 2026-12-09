@@ -1,5 +1,9 @@
 ## moveEZ (development version)
 
+`movegpa()` (`moveplot3()`) now aligns the sign of the dimensions of every time slice to those of the biplot of all the data before GPA when `target = NULL`, as `auto.align` does in `movedynamic()`. Samples and variables are reflected together. Because the sign of a principal component is arbitrary, GPA towards the group average could otherwise start from time slices that are reflections of one another and stop at a poor alignment. `coord_set` holds the sign-aligned configurations. A supplied `target` is unaffected.
+
+`movegpa()` (`moveplot3()`) now fits CVA biplots, with `group.var` as the classes, to the time slices and to `target` when `bp` is a CVA biplot. Previously PCA biplots were fitted whatever the type of `bp`, so the output for a CVA `bp` changes.
+
 `evaluation()` now computes the bias measures (AMB, MB, RMSB) after each configuration is aligned to the target. Previously the unaligned coordinates were used, so a reflected time level had a large bias. Bias values will differ from earlier versions; PS and CC are unchanged.
 
 `moveplot2()` gains `auto.align` (default `TRUE`), which aligns the sign of the dimensions of every time slice to those of the biplot of all the data, so that slices are no longer reflections of one another because of the sign indeterminacy of the eigenvectors. This changes the default output of `moveplot2()`; use `auto.align = FALSE` for the previous behaviour. `align.time` and `reflect` are kept as a manual override and are applied after the automatic alignment.

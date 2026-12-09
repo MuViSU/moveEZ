@@ -49,10 +49,11 @@ displayed as points instead.}
 \value{
 \item{bp}{Returns the elements of the biplot object \code{bp} from \code{biplotEZ}.}
 \item{iter_levels}{The levels of the time variable.}
-\item{coord_set}{The coordinates of the configurations before applying Generalised Orthogonal Procrustes Analysis.}
+\item{coord_set}{The coordinates of the configurations before applying Generalised Orthogonal Procrustes Analysis
+(after the sign alignment when \code{target = NULL}).}
 \item{GPA_list}{The coordinates of the configurations after applying Generalised Orthogonal Procrustes Analysis.}
 \item{plot}{An animated or a facet of biplots based on the dynamic frame.}
-\item{target.plot}{PCA biplot of the target data set plotted in a separate figure.}
+\item{target.plot}{PCA or CVA biplot of the target data set plotted in a separate figure.}
 }
 \description{
 Create animated biplot on samples and variables in a biplot with a given target
@@ -68,6 +69,15 @@ constructed from the remaining rows. Since \code{movegpa()} requires the same nu
 observations at every level of \code{time.var}, removed rows will usually cause it to stop;
 impute the missing values, or remove the affected samples at every time level, beforehand.
 The same applies to \code{target}, which may not contain missing values.
+
+A biplot of the same type as \code{bp} is fitted to every level of \code{time.var} (and to
+\code{target}): a PCA biplot for a PCA \code{bp} and a CVA biplot, with \code{group.var} as the
+classes, for a CVA \code{bp}.
+
+The sign of a principal component or canonical variate is arbitrary. When \code{target = NULL}, the dimensions of
+every time slice are therefore sign-aligned to the biplot of all the data before GPA, as
+\code{auto.align} does in \code{\link{movedynamic}()}; samples and variables are reflected together.
+A supplied \code{target} fixes the orientation itself and the time slices are left as they are.
 }
 \examples{
 data(Africa_climate)
@@ -81,4 +91,8 @@ bp |> movegpa(time.var = "Year", group.var = "Region", hulls = TRUE,
 move = TRUE, target = NULL)}}
 bp |> movegpa(time.var = "Year", group.var = "Region", hulls = TRUE,
 move = FALSE, target = Africa_climate_target)
+# CVA biplot
+bp <- biplot(Africa_climate, scaled = TRUE) |> CVA(classes = Africa_climate$Region)
+bp |> movegpa(time.var = "Year", group.var = "Region", hulls = TRUE,
+move = FALSE, target = NULL)
 }
